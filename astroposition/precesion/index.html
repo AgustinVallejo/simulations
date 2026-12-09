@@ -67,7 +67,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 .ticks{position:relative;height:50px;color:var(--dim)}
 .fl{position:absolute;top:0;padding:16px 5px 0 6px;border:0;border-left:2px solid currentColor;background:none;color:var(--dim);font:12.5px/1 var(--font);white-space:nowrap;cursor:pointer;margin-left:-1px}
 .fl.r{border-left:0;border-right:2px solid currentColor;padding:16px 6px 0 5px;transform:translateX(-100%);margin-left:1px}
-.fl.lo{padding-top:34px}button.fl:hover{color:var(--ink)}
+.fl.lo1{padding-top:34px}.fl.lo2{padding-top:52px}.fl.eq{border-left-style:dotted;color:var(--acc)}.fl.r.eq{border-right-style:dotted}
+.fl.eq::before{content:'✕';position:absolute;top:-4px;left:-1px;transform:translateX(-50%);font:700 13px/1 sans-serif;color:var(--acc);background:var(--card);padding:1px 0}.fl.r.eq::before{left:auto;right:-1px;transform:translateX(50%)}.fl.lo3{padding-top:70px}button.fl:hover{color:var(--ink)}
 [data-skin=hud] .fl{font:16px/1 var(--mono);text-transform:uppercase}
 .cur{position:relative;height:30px}
 .cur .fl{top:auto;bottom:-6px;padding:0 0 12px 0;color:var(--acc);cursor:default}.cur .fl.r{padding:0 0 12px 0}
@@ -160,7 +161,7 @@ const PAL={
 };
 
 const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,need=true;
-const ro=new ResizeObserver(()=>{const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);need=true});
+const ro=new ResizeObserver(()=>{const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);need=true;if(typeof sync==='function')try{sync()}catch(e){}});
 ro.observe($('fig'));
 
 function render(){
@@ -276,9 +277,25 @@ function hudText(P,LV){ctx.font=`20px ${P.font}`;ctx.fillStyle=P.txt;ctx.textBas
  ctx.fillStyle=P.sun;ctx.fillText(`SOL ${st.s.toFixed(1)}°`,W-24,44);ctx.textBaseline='bottom';ctx.fillStyle=P.dim;ctx.textAlign='left';ctx.fillText('ARRASTRAR PARA ROTAR',24,H-22)}
 
 // ---------- UI ----------
-const prec=$('prec'),sun=$('sun'),SNAP=[[0,'Hiparco'],[TODAY,'Hoy'],[TMAX,'28 000']];
+const prec=$('prec'),sun=$('sun'),SNAP=[[0,'Hiparco'],[TODAY,'Hoy'],[5000,'5 000'],[10000,'10 000'],[20000,'20 000'],[TMAX,'28 000']];
 const at=f=>`calc(var(--th)/2 + (100% - var(--th)) * ${f})`;
-$('ptk').innerHTML=SNAP.map(([v,n])=>`<button class="fl${v===0?' lo':''}${v===TMAX?' r':''}" data-v="${v}" style="left:${at(v/TMAX)}">${n}</button>`).join('');
+// Banderas: prueba todas las combinaciones de fila (4) y lado (der/izq) y elige la que no encima texto ni cruza palitos
+const LCACHE=new Map();
+function layout(xs,ws,TW){const key=xs.map(x=>x.toFixed(0)).join()+'|'+ws.map(w=>w.toFixed(0)).join()+'|'+TW;if(LCACHE.has(key))return LCACHE.get(key);
+ const n=xs.length,tot=Math.pow(8,n);let best=null,bs=1e9;
+ for(let c=0;c<tot;c++){let q=c;const rk=[],lf=[],ex=[];let sc=0;
+  for(let i=0;i<n;i++){const o=q%8;q=(q-o)/8;rk.push(o%4);lf.push(o>3);const e=lf[i]?[xs[i]-ws[i],xs[i]]:[xs[i],xs[i]+ws[i]];if(e[0]<0||e[1]>TW)sc+=1e4;ex.push(e);sc+=rk[i]*10+(lf[i]?1:0)}
+  if(sc>=bs)continue;
+  for(let i=0;i<n&&sc<bs;i++)for(let j=0;j<n;j++){if(i===j)continue;
+   if(rk[i]===rk[j]&&i<j&&ex[i][0]<ex[j][1]+4&&ex[j][0]<ex[i][1]+4)sc+=1e3;
+   if(rk[j]>rk[i]&&xs[j]>ex[i][0]-3&&xs[j]<ex[i][1]+3)sc+=1e3}
+  if(sc<bs){bs=sc;best={rk,lf}}}
+ if(LCACHE.size>400)LCACHE.clear();LCACHE.set(key,best);return best}
+const flags=(box,items)=>{const TW=box.clientWidth||260;items.sort((a,b)=>a.f-b.f);
+ box.innerHTML=items.map(it=>`<button class="fl" ${it.a} style="left:${at(it.f)}">${it.n}</button>`).join('');
+ const bs=[...box.children],xs=bs.map(b=>b.offsetLeft),ws=bs.map(b=>b.offsetWidth);
+ const L=layout(xs,ws,TW),top=Math.max(...L.rk);box.style.height=(50+18*top)+'px';
+ bs.forEach((b,i)=>{if(items[i].eq)b.classList.add('eq');if(L.lf[i])b.classList.add('r');if(L.rk[i])b.classList.add('lo'+L.rk[i])})};
 const SYM={Ari:'♈',Tau:'♉',Gem:'♊',Cnc:'♋',Leo:'♌',Vir:'♍',Lib:'♎',Sco:'♏',Oph:'⛎',Sgr:'♐',Cap:'♑',Aqr:'♒',Psc:'♓'};
 {const z=[];let cur=conAt(L0),s0=0;for(let x=.05;x<=360.001;x+=.05){const c=conAt(L0+x);if(c!==cur||x>=360){z.push([s0,Math.min(x,360),cur]);cur=c;s0=x}}
  $('zs').innerHTML=z.map(([a,b,id])=>`<span class="${ZOD.indexOf(id)%2?'b':''}" style="left:${a/3.6}%;width:${(b-a)/3.6}%" title="${ES[id]}">${b-a>3?`<i class="${b-a<10?'up':''}">${SYM[id]}\uFE0E</i>`:''}</span>`).join('')}
@@ -286,9 +303,13 @@ const FECHAS=[['1 ene',1],['20 mar',79],['1 jul',182],['22 sep',265]];
 let tw=null;const ease=x=>x<.5?2*x*x:1-((2-2*x)**2)/2;
 $('ptk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const to=+b.dataset.v;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||to===st.t){tw=null;st.t=to;sync();return}tw={from:st.t,to,t0:performance.now()}};
+let twS=null;
+$('stk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const to=mod((+b.dataset.d+.5-79.5)*360/365.2422-st.t*RATE,360);
+ const dl=mod(to-st.s+180,360)-180;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(dl)<.01){twS=null;st.s=to;sync();return}twS={from:st.s,dl,t0:performance.now()}};
 
 prec.oninput=()=>{tw=null;let v=+prec.value;for(const[s]of SNAP)if(Math.abs(v-s)<180)v=s;st.t=v;sync()};
-sun.oninput=()=>{st.s=+sun.value%360;sync()};
+sun.oninput=()=>{twS=null;st.s=+sun.value%360;sync()};
 const press=(id,on)=>$(id).setAttribute('aria-pressed',on);
 $('showEq').onchange=e=>{st.showEq=e.target.checked;need=true};
 $('kA').onclick=()=>{st.skin='av';sync()};$('kH').onclick=()=>{st.skin='hud';sync()};
@@ -301,9 +322,8 @@ function sync(){
  
  press('kA',st.skin==='av');press('kH',st.skin==='hud');
  const sOf=doy=>mod((doy+.5-79.5)*360/365.2422-st.t*RATE,360);
- const TW=$('stk').clientWidth||260,LW=st.skin==="hud"?52:44,fr=[[],[]];
- $('stk').innerHTML=FECHAS.map(([n,d])=>[n,sOf(d)]).sort((a,b)=>a[1]-b[1]).map(([n,v])=>{const x=v/360*TW,rt=x+LW>TW,ext=rt?[x-LW,x]:[x,x+LW];
-  const k=fr[0].some(e=>e[0]<ext[1]&&ext[0]<e[1])?1:0;fr[k].push(ext);return `<span class="fl${rt?' r':''}${k?' lo':''}" style="left:${at(v/360)}">${n}</span>`}).join('');
+ flags($('stk'),FECHAS.map(([n,d])=>({n,f:sOf(d)/360,eq:d===79||d===265,a:`data-d="${d}" aria-label="Mover el Sol al ${n}"`})));
+ flags($('ptk'),SNAP.map(([v,n])=>({n,f:v/TMAX,a:`data-v="${v}" aria-label="Ir a ${n}"`})));
  $('scur').innerHTML=`<span class="fl${st.s>250?' r':''}" style="left:${at(st.s/360)}"><b>${fmtD(st.s+st.t*RATE)}</b></span>`;
  document.documentElement.dataset.skin=st.skin;
  let best=null;for(const[k,v]of Object.entries(SPEC)){const ang=Math.acos(Math.min(1,dot(v,N)))/rad;if(!best||ang<best[1])best=[k,ang]}
@@ -323,6 +343,7 @@ cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercance
 let lastLbl=0;
 function loop(ts){
  if(tw){const k=Math.max(0,Math.min(1,(ts-tw.t0)/2000));st.t=tw.from+(tw.to-tw.from)*ease(k);if(k>=1){st.t=tw.to;tw=null}sync()}
+ if(twS){const k=Math.max(0,Math.min(1,(ts-twS.t0)/2000));st.s=mod(twS.from+twS.dl*ease(k),360);if(k>=1)twS=null;sync()}
  if(st.playS){st.s=mod(st.s+.6,360);if(ts-lastLbl>60){sync();lastLbl=ts}need=true}
  if(need&&W){render();need=false}requestAnimationFrame(loop)}
 sync();document.fonts.ready.then(()=>need=true);requestAnimationFrame(loop);
