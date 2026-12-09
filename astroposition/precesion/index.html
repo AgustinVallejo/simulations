@@ -196,7 +196,7 @@ function render(){
   // ecliptic
   if(st.mode==='zod'){for(let i=0;i<SKY.segs.length;i++){const a0=SKY.segs[i][0],a1=i+1<SKY.segs.length?SKY.segs[i+1][0]:360;const pts=[];for(let l=a0;l<=a1;l+=.5)pts.push(vec(l,0));pts.push(vec(a1,0));
     curve(pts,side,ZOD.indexOf(SKY.segs[i][1])%2?P.eclB:P.ecl,4)}
-   for(const[a0]of SKY.segs){const q0=pr(vec(a0,-3)),q1=pr(vec(a0,3));if(!vis(pr(vec(a0,0))))continue;ctx.strokeStyle=P.ecl;ctx.globalAlpha=side<0?.4:1;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.stroke();ctx.globalAlpha=1}}
+   for(let si=0;si<SKY.segs.length;si++){const[a0,id0]=SKY.segs[si];if(id0===SKY.segs[(si+SKY.segs.length-1)%SKY.segs.length][1])continue;const q0=pr(vec(a0,-3)),q1=pr(vec(a0,3));if(!vis(pr(vec(a0,0))))continue;ctx.strokeStyle=P.ecl;ctx.globalAlpha=side<0?.4:1;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.stroke();ctx.globalAlpha=1}}
   else{curve(eclPts,side,P.ecl,3.2);for(let k=0;k<36;k++){const l=L0+k*10,big=k%3===0,q=pr(vec(l,0));if(!vis(q))continue;const q0=pr(vec(l,big?-3.5:-1.8)),q1=pr(vec(l,big?3.5:1.8));
     ctx.strokeStyle=P.ecl;ctx.lineWidth=big?2:1;ctx.globalAlpha=side<0?.4:1;ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.stroke();ctx.globalAlpha=1;
     if(big){const t=pr(vec(l,6.5));label(`${k*10}°`,t[0],t[1],side,P.ecl,'center',P.fs-1)}}}
