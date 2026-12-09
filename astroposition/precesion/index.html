@@ -204,7 +204,7 @@ function render(){
   curve(eqPts,side,P.eq,3);
   // constellation names
   if(st.labels){for(const k of ZOD){const q=pr(vec(segMid[k],-8.5));if(vis(q))label(st.skin==='hud'?ES[k].toUpperCase():ES[k],q[0],q[1],side,P.dim,'center',P.fs-1)}
-   for(const k of['Lyr','Dra','UMa','Peg']){const n=SKY.names[k][2],q=pr(vec(n[0],n[1]));if(vis(q)&&st.mode==='zod')label(ES[k],q[0],q[1]+14,side,P.dim,'center',P.fs-2)}}
+   for(const k of['Lyr','Dra','UMa','Peg']){const n=SKY.names[k][2],q=pr(vec(n[0],n[1]));if(vis(q)&&st.mode==='zod')label(st.skin==='hud'?ES[k].toUpperCase():ES[k],q[0],q[1]+14,side,P.dim,'center',P.fs-2)}}
   // sun
   const sq=pr(vec(LS,0));if(vis(sq)){const sr=Math.max(7,R*.042);const gg=ctx.createRadialGradient(sq[0],sq[1],0,sq[0],sq[1],sr*3);gg.addColorStop(0,P.sun+'aa');gg.addColorStop(1,P.sun+'00');ctx.globalAlpha=side<0?.5:1;
    ctx.fillStyle=gg;ctx.beginPath();ctx.arc(sq[0],sq[1],sr*3,0,7);ctx.fill();ctx.fillStyle=P.sun;ctx.beginPath();ctx.arc(sq[0],sq[1],sr,0,7);ctx.fill();ctx.fillStyle=P.sunC;ctx.beginPath();ctx.arc(sq[0],sq[1],sr*.8,0,7);ctx.fill();ctx.globalAlpha=1}
@@ -216,7 +216,8 @@ function render(){
   const nq=pr(N);if(vis(nq)){ctx.fillStyle=P.eq;ctx.globalAlpha=side<0?.5:1;ctx.beginPath();ctx.arc(nq[0],nq[1],4.5,0,7);ctx.fill();ctx.globalAlpha=1;if(st.labels)label('PCN',nq[0]+9,nq[1]+12,side,P.eq,'left',P.fs-1)}
   // equinoxes
   for(const[v,nm,dt]of[[A,'EQUINOCCIO VERNAL','≈ 20 mar'],[[-A[0],-A[1],-A[2]],'EQUINOCCIO ANTIVERNAL','≈ 22 sep']]){const q=pr(v);if(!vis(q))continue;
-   ctx.strokeStyle=st.skin==='hud'?P.txt:'#fff';ctx.lineWidth=2.4;ctx.globalAlpha=side<0?.45:1;ctx.beginPath();ctx.arc(q[0],q[1],8,0,7);ctx.stroke();ctx.globalAlpha=1;
+   {const m=7,xp=()=>{ctx.beginPath();ctx.moveTo(q[0]-m,q[1]-m);ctx.lineTo(q[0]+m,q[1]+m);ctx.moveTo(q[0]+m,q[1]-m);ctx.lineTo(q[0]-m,q[1]+m);ctx.stroke()};
+    ctx.globalAlpha=side<0?.45:1;ctx.lineCap='round';ctx.strokeStyle=P.bg;ctx.lineWidth=6;xp();ctx.strokeStyle=st.skin==='hud'?P.txt:'#fff';ctx.lineWidth=2.6;xp();ctx.lineCap='butt';ctx.globalAlpha=1}
    if(st.labels&&st.showEq)late.push(()=>eqLabel(P,q,cx,cy,R,nm,dt,side))}
  };
  // axis back half, earth, axis front half
