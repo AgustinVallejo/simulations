@@ -283,9 +283,11 @@ const SYM={Ari:'♈',Tau:'♉',Gem:'♊',Cnc:'♋',Leo:'♌',Vir:'♍',Lib:'♎'
 {const z=[];let cur=conAt(L0),s0=0;for(let x=.05;x<=360.001;x+=.05){const c=conAt(L0+x);if(c!==cur||x>=360){z.push([s0,Math.min(x,360),cur]);cur=c;s0=x}}
  $('zs').innerHTML=z.map(([a,b,id])=>`<span class="${ZOD.indexOf(id)%2?'b':''}" style="left:${a/3.6}%;width:${(b-a)/3.6}%" title="${ES[id]}">${b-a>3?`<i class="${b-a<10?'up':''}">${SYM[id]}\uFE0E</i>`:''}</span>`).join('')}
 const FECHAS=[['1 ene',1],['20 mar',79],['1 jul',182],['22 sep',265]];
-$('ptk').onclick=e=>{const b=e.target.closest('button');if(b){st.t=+b.dataset.v;sync()}};
+let tw=null;const ease=x=>x<.5?2*x*x:1-((2-2*x)**2)/2;
+$('ptk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const to=+b.dataset.v;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||to===st.t){tw=null;st.t=to;sync();return}tw={from:st.t,to,t0:performance.now()}};
 
-prec.oninput=()=>{let v=+prec.value;for(const[s]of SNAP)if(Math.abs(v-s)<180)v=s;st.t=v;sync()};
+prec.oninput=()=>{tw=null;let v=+prec.value;for(const[s]of SNAP)if(Math.abs(v-s)<180)v=s;st.t=v;sync()};
 sun.oninput=()=>{st.s=+sun.value%360;sync()};
 const press=(id,on)=>$(id).setAttribute('aria-pressed',on);
 $('showEq').onchange=e=>{st.showEq=e.target.checked;need=true};
@@ -320,6 +322,7 @@ cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercance
 
 let lastLbl=0;
 function loop(ts){
+ if(tw){const k=Math.max(0,Math.min(1,(ts-tw.t0)/2000));st.t=tw.from+(tw.to-tw.from)*ease(k);if(k>=1){st.t=tw.to;tw=null}sync()}
  if(st.playS){st.s=mod(st.s+.6,360);if(ts-lastLbl>60){sync();lastLbl=ts}need=true}
  if(need&&W){render();need=false}requestAnimationFrame(loop)}
 sync();document.fonts.ready.then(()=>need=true);requestAnimationFrame(loop);
