@@ -97,7 +97,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 [data-skin=hud] .sw i,[data-skin=hud] .sw i::after{border-radius:0}
 [data-skin=hud] .sw[aria-checked=true] i::after{background:#021006}
 dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14.5px}
-dt{color:var(--dim)}dd{margin:0;text-align:right;font-family:var(--mono);overflow-wrap:anywhere}dt.wide{grid-column:1/-1;margin-top:2px}dd.wide{grid-column:1/-1;margin-top:-2px}
+dt{color:var(--dim)}dd{margin:0;text-align:right;font-family:var(--mono);overflow-wrap:anywhere}
 [data-skin=hud] dl{font-size:13px;text-transform:uppercase;align-items:baseline}[data-skin=hud] dd{font-size:17px;line-height:1.05}
 .note{font-size:13px;color:var(--dim);margin:0}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.fig{height:min(68vh,calc(100vw + 40px));min-height:360px}}
@@ -350,8 +350,9 @@ function sync(){
  document.documentElement.dataset.skin=st.skin;
  let best=null;for(const[k,v]of Object.entries(SPEC)){const ang=Math.acos(Math.min(1,dot(v,N)))/rad;if(!best||ang<best[1])best=[k,ang]}
  const vp=conAt(LV);
- const rows=[['Año',fmtY(Y)],['Punto vernal corrido',`${(st.t*RATE).toFixed(1)}°`],['Equinoccio vernal en',ES[vp]],['Estrella polar',`${best[0]} a ${best[1].toFixed(1)}°`],['Horóscopo - Constelación',`${SIGNOS[Math.floor(mod(st.s+st.t*RATE,360)/30)]} - <span style="color:${SIGNOS[Math.floor(mod(st.s+st.t*RATE,360)/30)]===ES[conAt(LS)]?'inherit':'var(--acc)'}">${ES[conAt(LS)]}</span>`],['Fecha (≈)',fmtD(st.s+st.t*RATE)]];
- $('ro').innerHTML=rows.map(([a,b])=>{const w=a.startsWith('Horóscopo')?' class="wide"':'';return `<dt${w}>${a}</dt><dd${w}>${b}</dd>`}).join('');
+ const sig=SIGNOS[Math.floor(mod(st.s+st.t*RATE,360)/30)],cr=ES[conAt(LS)];
+ const rows=[['Fecha (≈)',fmtD(st.s+st.t*RATE)],['Horóscopo',sig],['Constelación real',`<span style="color:${sig===cr?'inherit':'var(--acc)'}">${cr}</span>`]];
+ $('ro').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
  cv.setAttribute('aria-label',`Esfera celeste en el año ${fmtY(Y)}. El equinoccio vernal está en ${ES[vp]}; la estrella más cercana al polo norte celeste es ${best[0]}. El Sol está frente a ${ES[conAt(LS)]}.`);
  need=true;
 }
