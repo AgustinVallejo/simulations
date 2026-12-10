@@ -107,7 +107,7 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;font-family:var(--mono);white-s
   <aside>
     <section class="card">
       <h2><span>Precesión</span><span class="val" id="pv"></span></h2>
-      <label class="chk"><input type="checkbox" id="showEq" checked> Mostrar equinoccios</label>
+      <label class="chk"><input type="checkbox" id="showEq"> Mostrar equinoccios</label>
       <div class="trk"><input type="range" id="prec" min="0" max="28000" step="1" aria-label="Años desde la época de Hiparco">
       <div class="ticks" id="ptk"></div></div>
     </section>
@@ -160,7 +160,7 @@ const segMid={};SKY.segs.forEach(([a,id],i)=>{const b=i+1<SKY.segs.length?SKY.se
 segMid.Psc=mod((351.65+388.7)/2,360);
 
 const now=new Date(),doyNow=(now-new Date(now.getFullYear(),0,0))/864e5;
-const st={t:TODAY,s:mod((doyNow-79.5)*360/365.2422-TODAY*RATE,360),mode:'zod',labels:true,follow:false,alpha:lv(TODAY)-35,elev:24,playP:false,playS:false,skin:'av',showEq:true,fix:'sun'};
+const st={t:TODAY,s:mod((doyNow-79.5)*360/365.2422-TODAY*RATE,360),mode:'zod',labels:true,follow:false,alpha:lv(TODAY)-35,elev:24,playP:false,playS:false,skin:'av',showEq:false,fix:'sun'};
 
 const PAL={
  av:{bg:'#000',sph:'rgba(255,255,255,0.95)',sphFill:['#0b1220','#000'],ecl:'#ffa940',eclB:'#b9651a',eq:'#2f7be8',cone:'#3cc8f0',trail:'#9fe8ff',star:'255,255,255',fig:'150,190,255',txt:'#ffffff',dim:'#9aa4ad',sun:'#ffe600',sunC:'#fffbd0',earth:'rgb(100,150,150)',font:'"Roboto Slab", Georgia, serif',fs:13,box:true},
