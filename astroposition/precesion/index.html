@@ -69,7 +69,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 .ticks{position:relative;height:50px;color:var(--dim)}
 .fl{position:absolute;top:0;padding:16px 5px 0 6px;border:0;border-left:2px solid currentColor;background:none;color:var(--dim);font:12.5px/1 var(--font);white-space:nowrap;cursor:pointer;margin-left:-1px}
 .fl.r{border-left:0;border-right:2px solid currentColor;padding:16px 6px 0 5px;transform:translateX(-100%);margin-left:1px}
-.fl.lo1{padding-top:34px}.fl.lo2{padding-top:52px}.fl.eq{border-left-style:dotted;color:var(--acc)}.fl.r.eq{border-right-style:dotted}
+.fl{pointer-events:none}.fl>span{pointer-events:auto;display:inline-block;padding:4px 0;margin:-4px 0}.fl.lo1{padding-top:34px}.fl.lo2{padding-top:52px}.fl.eq{border-left-style:dotted;color:var(--acc)}.fl.r.eq{border-right-style:dotted}
 .fl.eq::before{content:'✕';position:absolute;top:-4px;left:-1px;transform:translateX(-50%);font:700 13px/1 sans-serif;color:var(--acc);background:var(--card);padding:1px 0}.fl.r.eq::before{left:auto;right:-1px;transform:translateX(50%)}.fl.lo3{padding-top:70px}button.fl:hover{color:var(--ink)}
 [data-skin=hud] .fl{font:16px/1 var(--mono);text-transform:uppercase}
 .cur{position:relative;height:30px}
@@ -97,7 +97,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 [data-skin=hud] .sw i,[data-skin=hud] .sw i::after{border-radius:0}
 [data-skin=hud] .sw[aria-checked=true] i::after{background:#021006}
 dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14.5px}
-dt{color:var(--dim)}dd{margin:0;text-align:right;font-family:var(--mono);white-space:nowrap}
+dt{color:var(--dim)}dd{margin:0;text-align:right;font-family:var(--mono);overflow-wrap:anywhere}dt.wide{grid-column:1/-1;margin-top:2px}dd.wide{grid-column:1/-1;margin-top:-2px}
 [data-skin=hud] dl{font-size:13px;text-transform:uppercase;align-items:baseline}[data-skin=hud] dd{font-size:17px;line-height:1.05}
 .note{font-size:13px;color:var(--dim);margin:0}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.fig{height:min(68vh,calc(100vw + 40px));min-height:360px}}
@@ -143,6 +143,7 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;font-family:var(--mono);white-s
 const EPS=23.44,RATE=360/25772,L0=30,Y0=-148,TODAY=2026-Y0,TMAX=28000,rad=Math.PI/180;
 const ES={Ari:'Aries',Tau:'Tauro',Gem:'Géminis',Cnc:'Cáncer',Leo:'Leo',Vir:'Virgo',Lib:'Libra',Sco:'Escorpio',Oph:'Ofiuco',Sgr:'Sagitario',Cap:'Capricornio',Aqr:'Acuario',Psc:'Piscis',UMi:'Osa Menor',Dra:'Dragón',Cep:'Cefeo',Lyr:'Lira',Cyg:'Cisne',UMa:'Osa Mayor',Cas:'Casiopea',Peg:'Pegaso'};
 const ZOD=['Ari','Tau','Gem','Cnc','Leo','Vir','Lib','Sco','Oph','Sgr','Cap','Aqr','Psc'];
+const SIGNOS=['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis'];
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const $=id=>document.getElementById(id);
 const vec=(l,b)=>{l*=rad;b*=rad;return[Math.cos(b)*Math.cos(l),Math.cos(b)*Math.sin(l),Math.sin(b)]};
@@ -300,7 +301,7 @@ function layout(xs,ws,TW){const key=xs.map(x=>x.toFixed(0)).join()+'|'+ws.map(w=
   if(sc<bs){bs=sc;best={rk,lf}}}
  if(LCACHE.size>400)LCACHE.clear();LCACHE.set(key,best);return best}
 const flags=(box,items)=>{const TW=box.clientWidth||260;items.sort((a,b)=>a.f-b.f);
- box.innerHTML=items.map(it=>`<button class="fl" ${it.a} style="left:${at(it.f)}">${it.n}</button>`).join('');
+ box.innerHTML=items.map(it=>`<button class="fl" ${it.a} style="left:${at(it.f)}"><span>${it.n}</span></button>`).join('');
  const bs=[...box.children],xs=bs.map(b=>b.offsetLeft),ws=bs.map(b=>b.offsetWidth);
  const L=layout(xs,ws,TW),top=Math.max(...L.rk);box.style.height=(50+18*top)+'px';
  bs.forEach((b,i)=>{if(items[i].eq)b.classList.add('eq');if(L.lf[i])b.classList.add('r');if(L.rk[i])b.classList.add('lo'+L.rk[i])})};
@@ -349,8 +350,8 @@ function sync(){
  document.documentElement.dataset.skin=st.skin;
  let best=null;for(const[k,v]of Object.entries(SPEC)){const ang=Math.acos(Math.min(1,dot(v,N)))/rad;if(!best||ang<best[1])best=[k,ang]}
  const vp=conAt(LV);
- const rows=[['Año',fmtY(Y)],['Punto vernal corrido',`${(st.t*RATE).toFixed(1)}°`],['Equinoccio vernal en',ES[vp]],['Estrella polar',`${best[0]} a ${best[1].toFixed(1)}°`],['Sol frente a',ES[conAt(LS)]||conAt(LS)],['Fecha (≈)',fmtD(st.s+st.t*RATE)]];
- $('ro').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ const rows=[['Año',fmtY(Y)],['Punto vernal corrido',`${(st.t*RATE).toFixed(1)}°`],['Equinoccio vernal en',ES[vp]],['Estrella polar',`${best[0]} a ${best[1].toFixed(1)}°`],['Horóscopo - Constelación',`${SIGNOS[Math.floor(mod(st.s+st.t*RATE,360)/30)]} - <span style="color:${SIGNOS[Math.floor(mod(st.s+st.t*RATE,360)/30)]===ES[conAt(LS)]?'inherit':'var(--acc)'}">${ES[conAt(LS)]}</span>`],['Fecha (≈)',fmtD(st.s+st.t*RATE)]];
+ $('ro').innerHTML=rows.map(([a,b])=>{const w=a.startsWith('Horóscopo')?' class="wide"':'';return `<dt${w}>${a}</dt><dd${w}>${b}</dd>`}).join('');
  cv.setAttribute('aria-label',`Esfera celeste en el año ${fmtY(Y)}. El equinoccio vernal está en ${ES[vp]}; la estrella más cercana al polo norte celeste es ${best[0]}. El Sol está frente a ${ES[conAt(LS)]}.`);
  need=true;
 }
