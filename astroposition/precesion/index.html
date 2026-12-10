@@ -210,7 +210,7 @@ function render(){
   // celestial equator
   curve(eqPts,side,P.eq,3);
   // constellation names
-  if(st.labels){for(const k of ZOD){const q=pr(vec(segMid[k],-8.5));if(vis(q))label(st.skin==='hud'?ES[k].toUpperCase():ES[k],q[0],q[1],side,P.dim,'center',P.fs-1)}
+  if(st.labels){for(const k of ZOD){const q=pr(vec(segMid[k],-8.5));if(vis(q))label(st.skin==='hud'?ES[k].toUpperCase():ES[k],q[0],q[1]+(k==='Sco'?P.fs+3:0),side,P.dim,'center',P.fs-1)}
    for(const k of['Lyr','Dra','UMa','Peg']){const n=SKY.names[k][2],q=pr(vec(n[0],n[1]));if(vis(q)&&st.mode==='zod')label(st.skin==='hud'?ES[k].toUpperCase():ES[k],q[0],q[1]+14,side,P.dim,'center',P.fs-2)}}
   // sun
   const sq=pr(vec(LS,0));if(vis(sq)){const sr=Math.max(7,R*.042);const gg=ctx.createRadialGradient(sq[0],sq[1],0,sq[0],sq[1],sr*3);gg.addColorStop(0,P.sun+'aa');gg.addColorStop(1,P.sun+'00');ctx.globalAlpha=side<0?.5:1;
